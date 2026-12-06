@@ -1,0 +1,37 @@
+name: Generate README Stats
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 6 * * 1'
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: readme-tools/github-readme-stats-action@v1
+        with:
+          card: stats
+          options: 'username=Weslley-Souza32&show_icons=true&theme=tokyonight&include_all_commits=true'
+          path: profile/stats.svg
+          token: ${{ github.token }}
+
+      - uses: readme-tools/github-readme-stats-action@v1
+        with:
+          card: top-langs
+          options: 'username=Weslley-Souza32&layout=compact&langs_count=6&theme=tokyonight'
+          path: profile/top-langs.svg
+          token: ${{ github.token }}
+
+      - name: Salvar cartões no repositório
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add profile/stats.svg profile/top-langs.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Update README stats cards'
+          git push
